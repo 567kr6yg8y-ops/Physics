@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار الفيزياء التفاعلي — الشغل والطاقة والآلات والزخم</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+            tajawal: ['Tajawal', 'Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+    }
+    .option-card {
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s ease forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- إشعار منبثق (Toast) بديل للتنبيهات -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-indigo-600 text-sm font-semibold shadow-xl border border-white/10 transition-all"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-lg shadow-md shadow-indigo-500/20">
+          ⚛️
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+            اختبار الفيزياء التفاعلي
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            18 سؤالاً من صفحات الكتاب (163، 129، 95) • جاهز للنشر
+          </p>
+        </div>
+      </div>
+
+      <!-- أزرار النشر والسمة -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button
+          id="downloadHtmlBtn"
+          type="button"
+          onclick="downloadPublishableHtml()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer"
+          title="تحميل ملف index.html مستقل للنشر على GitHub Pages أو Netlify أو Vercel"
+        >
+          <span>⬇️</span>
+          <span>تحميل ملف index.html للنشر</span>
+        </button>
+
+        <button
+          id="shareSummaryBtn"
+          type="button"
+          onclick="copyResultSummary()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:hover:bg-indigo-900 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition cursor-pointer"
+        >
+          <span>📋</span>
+          <span>نسخ ملخص النتيجة</span>
+        </button>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          onclick="toggleDarkMode()"
+          aria-label="تبديل الوضع الليلي"
+          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+        >
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- شريط التحكم: الفلاتر + المؤقت -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- أزرار تصفية الصفحات -->
+        <div id="filterPills" class="flex flex-wrap items-center gap-2" role="tablist" aria-label="تصفية الأسئلة حسب الصفحة">
+          <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+            الكل (18)
+          </button>
+          <button type="button" data-filter="p163" onclick="setFilter('p163')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+            الصفحة 163: الشغل والطاقة
+          </button>
+          <button type="button" data-filter="p129" onclick="setFilter('p129')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+            الصفحة 129: الآلات والقدرة
+          </button>
+          <button type="button" data-filter="p95" onclick="setFilter('p95')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+            الصفحة 95: الزخم والدفع
+          </button>
+        </div>
+
+        <!-- وضع التحدي السريع / المؤقت -->
+        <div class="flex items-center justify-between lg:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 dark:border-slate-800">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="timerToggle" type="checkbox" onchange="toggleTimerMode()" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:-translate-x-5 after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600 relative"></div>
+            <span class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300">⚡ تحدي سريع (مؤقت)</span>
+          </label>
+
+          <div id="timerDisplay" class="hidden px-3 py-1 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-mono text-sm font-extrabold border border-amber-300 dark:border-amber-800">
+            00:00
+          </div>
+        </div>
+      </div>
+
+      <!-- شريط التقدم والنتيجة المباشرة -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+          <div class="flex items-center gap-3">
+            <span id="progressText" class="text-slate-600 dark:text-slate-300">السؤال 1 من 18</span>
+            <span id="answeredCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">
+              المجاب: 0
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="liveScoreText" class="text-indigo-600 dark:text-indigo-400">
+              الدرجة: 0 / 18 (0%)
+            </span>
+            <button
+              type="button"
+              onclick="resetQuiz()"
+              class="text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 underline underline-offset-4 cursor-pointer"
+            >
+              إعادة ضبط
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-l from-indigo-600 to-violet-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- حاوية السؤال الحالي -->
+    <section id="quizContainer" class="animate-fade-up"></section>
+
+    <!-- شريط التنقل بين الأسئلة -->
+    <nav id="navBar" class="flex items-center justify-between gap-3 pt-1">
+      <button
+        id="prevBtn"
+        type="button"
+        onclick="navigateQuestion(-1)"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+      >
+        <span>→</span>
+        <span>السؤال السابق</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="showSummaryBtn"
+          type="button"
+          onclick="openSummaryScreen()"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-700 dark:hover:bg-slate-600 transition cursor-pointer"
+        >
+          <span>📊</span>
+          <span>عرض ملخص النتائج</span>
+        </button>
+
+        <button
+          id="nextBtn"
+          type="button"
+          onclick="navigateQuestion(1)"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/20 transition cursor-pointer"
+        >
+          <span>السؤال التالي</span>
+          <span>←</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- شبكة أرقام الأسئلة للوصول السريع -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+      <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2.5">الانتقال السريع إلى الأسئلة:</div>
+      <div id="questionDots" class="flex flex-wrap gap-2"></div>
+    </section>
+
+    <!-- شاشة ملخص النتائج ومراجعة الأخطاء -->
+    <section id="summarySection" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-md space-y-6 animate-fade-up"></section>
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+    تطبيق اختبار تفاعلي مستقل في الفيزياء (الشغل والطاقة، الآلات والقدرة، الزخم والدفع) • يمكنك رفع <code class="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">index.html</code> مباشرة على GitHub Pages أو Netlify أو Vercel.
+  </footer>
+
+  <script>
+    /**
+     * قاعدة بيانات الأسئلة الـ 18 المستخرجة بدقة من الصفحات الثلاث:
+     * - الصفحة 163: الأسئلة 1 إلى 7 (الشغل والطاقة الحركية والوضع وحفظ الطاقة)
+     * - الصفحة 129: الأسئلة 1 إلى 7 (الفائدة الميكانيكية، المستوى المائل، الكفاءة المركبة، القدرة، الطاقة الحركية)
+     * - الصفحة 95: الأسئلة 1 إلى 4 (حفظ الزخم، الدفع، فرق الزخم)
+     */
+    const QUESTIONS = [
+      // ==================== الصفحة 163 (7 أسئلة) ====================
+      {
+        id: 'p163-q1',
+        pageKey: 'p163',
+        pageLabel: 'الصفحة 163 • سؤال 1',
+        sectionName: 'الصفحة 163: الشغل والطاقة',
+        question: 'زادت سرعة دراجة هوائية من 4.0 m/s إلى 6.0 m/s. فإذا كانت كتلة راكب الدراجة والدراجة 55 kg، فما الشغل الذي بذله سائق الدراجة لزيادة سرعتها؟',
+        options: [
+          { letter: 'A', value: '11 J' },
+          { letter: 'B', value: '28 J' },
+          { letter: 'C', value: '55 J' },
+          { letter: 'D', value: '550 J' }
+        ],
+        correctLetter: 'D',
+        hint: 'بحسب نظرية الشغل والطاقة الحركية: W = ΔKE = ½ m (v_f² − v_i²).',
+        explanation: 'نحسب التغير في الطاقة الحركية: W = ½ × 55 kg × (6.0² − 4.0²) = 27.5 × (36 − 16) = 27.5 × 20 = 550 J.'
+      },
+      {
+        id: 'p163-q2',
+        pageKey: 'p163',
+        pageLabel: 'الصفحة 163 • سؤال 2',
+        sectionName: 'الصفحة 163: الشغل والطاقة',
+        question: 'يبين الشكل أدناه كرة كتلتها 4.0 kg معلقة بخيط، تتأرجح بشكل حرّ في مستوى محدد (حيث h = 2.5 m). فإذا كانت مقاومة الهواء مهملة، فما أقصى سرعة تبلغها الكرة في أثناء تأرجحها؟',
+        options: [
+          { letter: 'A', value: '0.14 m/s' },
+          { letter: 'B', value: '98 m/s' },
+          { letter: 'C', value: '7.0 m/s' },
+          { letter: 'D', value: '49 m/s' }
+        ],
+        correctLetter: 'C',
+        hint: 'عند أدنى نقطة تتحول طاقة الوضع mgh بالكامل إلى طاقة حركية ½mv²، فتصبح v = √(2gh).',
+        explanation: 'بتطبيق حفظ الطاقة الميكانيكية (مع g = 9.8 m/s²): v_max = √(2 × 9.8 × 2.5) = √49 = 7.0 m/s.'
+      },
+      {
+        id: 'p163-q3',
+        pageKey: 'p163',
+        pageLabel: 'الصفحة 163 • سؤال 3',
+        sectionName: 'الصفحة 163: الشغل والطاقة',
+        question: 'ما مقدار الطاقة اللازمة لرفع صندوق كتلته 4.5 kg من الأرض إلى رف يرتفع 1.5 m فوق سطح الأرض؟',
+        options: [
+          { letter: 'A', value: '9.0 J' },
+          { letter: 'B', value: '49 J' },
+          { letter: 'C', value: '11 J' },
+          { letter: 'D', value: '66 J' }
+        ],
+        correctLetter: 'D',
+        hint: 'الطاقة اللازمة لرفع الجسم رأسياً تساوي طاقة وضعه الجاذبية PE = mgh.',
+        explanation: 'PE = mgh = 4.5 kg × 9.8 m/s² × 1.5 m = 66.15 J، وبالتقريب إلى رقمين معنويين تصبح 66 J.'
+      },
+      {
+        id: 'p163-q4',
+        pageKey: 'p163',
+        pageLabel: 'الصفحة 163 • سؤال 4',
+        sectionName: 'الصفحة 163: الشغل والطاقة',
+        question: 'أسقطت كرة كتلتها 6.0 × 10⁻² kg من ارتفاع 1.0 m فوق سطح مستوٍ صلب، وعندما ضربت الكرة بالسطح فقدت 0.14 J من طاقتها، ثم ارتدت مباشرة إلى أعلى. ما مقدار الطاقة الحركية للكرة لحظة ارتدادها عن السطح المستوي؟',
+        options: [
+          { letter: 'A', value: '0.20 J' },
+          { letter: 'B', value: '0.59 J' },
+          { letter: 'C', value: '0.45 J' },
+          { letter: 'D', value: '0.73 J' }
+        ],
+        correctLetter: 'C',
+        hint: 'احسب طاقة الوضع الابتدائية mgh أولاً، ثم اطرح منها الطاقة المفقودة 0.14 J.',
+        explanation: 'طاقة الوضع قبل السقوط: PE_i = (6.0 × 10⁻²) × 9.8 × 1.0 = 0.588 J ≈ 0.59 J. بطرح المفقود: KE_ارتداد = 0.588 − 0.14 = 0.448 J ≈ 0.45 J.'
+      },
+      {
+        id: 'p163-q5',
+        pageKey: 'p163',
+        pageLabel: 'الصفحة 163 • سؤال 5',
+        sectionName: 'الصفحة 163: الشغل والطاقة',
+        question: 'عند رفع جسم كتلته 2.5 kg من رف يرتفع 1.2 m عن سطح الأرض إلى رف يرتفع 2.6 m فوق سطح الأرض، فما مقدار التغير في طاقة وضع الجسم؟',
+        options: [
+          { letter: 'A', value: '1.4 J' },
+          { letter: 'B', value: '25 J' },
+          { letter: 'C', value: '3.5 J' },
+          { letter: 'D', value: '34 J' }
+        ],
+        correctLetter: 'D',
+        hint: 'التغير في طاقة الوضع هو ΔPE = mg(h_f − h_i).',
+        explanation: 'ΔPE = 2.5 kg × 9.8 m/s² × (2.6 m − 1.2 m) = 24.5 × 1.4 = 34.3 J ≈ 34 J.'
+      },
+      {
+        id: 'p163-q6',
+        pageKey: 'p163',
+        pageLabel: 'الصفحة 163 • سؤال 6',
+        sectionName: 'الصفحة 163: الشغل والطاقة',
+        question: 'تتحرك كرة كتلتها m بسرعة v₁ على سطح أفقي عندما اصطدمت بحائط مبطن، ثم ارتدت عنه في الاتجاه المعاكس. فإذا أصبحت طاقتها الحركية نصف ما كانت عليه قبل التصادم، وأهملنا الاحتكاك، فأي مما يأتي يعبر عن سرعة الكرة بعد التصادم بدلالة سرعتها قبل التصادم؟',
+        options: [
+          { letter: 'A', value: '(1/2) v₁' },
+          { letter: 'B', value: '(√2 / 2) v₁' },
+          { letter: 'C', value: '√2 v₁' },
+          { letter: 'D', value: '2 v₁' }
+        ],
+        correctLetter: 'B',
+        hint: '½ m v₂² = ½ (½ m v₁²)، اختصر ½m ثم خذ الجذر التربيعي وأنطق المقام.',
+        explanation: '½ m v₂² = ¼ m v₁² ⇒ v₂² = v₁² / 2 ⇒ v₂ = v₁ / √2. بإنطاق المقام بالضرب في √2/√2 نحصل على (√2 / 2) v₁.'
+      },
+      {
+        id: 'p163-q7',
+        pageKey: 'p163',
+        pageLabel: 'الصفحة 163 • سؤال 7',
+        sectionName: 'الصفحة 163: الشغل والطاقة',
+        question: 'يبين الشكل أدناه كرة على مسار منحني، فإذا تحركت الكرة بدءاً من السكون في أعلى المسار ووصلت إلى السطح الأفقي في أسفله على الأرض بسرعة 14 m/s، وأهملنا الاحتكاك، فما الارتفاع h من سطح الأرض حتى أعلى نقطة في المسار؟',
+        options: [
+          { letter: 'A', value: '7 m' },
+          { letter: 'B', value: '14 m' },
+          { letter: 'C', value: '10 m' },
+          { letter: 'D', value: '20 m' }
+        ],
+        correctLetter: 'C',
+        hint: 'بإهمال الاحتكاك: mgh = ½mv² ⇒ h = v² / (2g).',
+        explanation: 'h = v² / (2g) = 14² / (2 × 9.8) = 196 / 19.6 = 10 m.'
+      },
+
+      // ==================== الصفحة 129 (7 أسئلة) ====================
+      {
+        id: 'p129-q1',
+        pageKey: 'p129',
+        pageLabel: 'الصفحة 129 • سؤال 1',
+        sectionName: 'الصفحة 129: الآلات والقدرة',
+        question: 'يتكون نظام بكرات من بكرتين ثابتتين وبكرتين قابلتين للحركة ويرفع حملاً وزنه 300 N، فإذا استخدمت قوة مقدارها 100 N لرفع الوزن، فما الفائدة الميكانيكية للنظام؟',
+        options: [
+          { letter: 'A', value: '1/3' },
+          { letter: 'B', value: '3/4' },
+          { letter: 'C', value: '3' },
+          { letter: 'D', value: '6' }
+        ],
+        correctLetter: 'C',
+        hint: 'الفائدة الميكانيكية الفعلية MA = F_load / F_effort.',
+        explanation: 'MA = المقاومة (وزن الحمل) ÷ القوة المسلطة = 300 N ÷ 100 N = 3.'
+      },
+      {
+        id: 'p129-q2',
+        pageKey: 'p129',
+        pageLabel: 'الصفحة 129 • سؤال 2',
+        sectionName: 'الصفحة 129: الآلات والقدرة',
+        question: 'يُدفع الصندوق في الشكل إلى أعلى مستوى مائل ارتفاعه الرأسي 3.0 m وزاوية ميله 30° بقوة مقدارها 100.0 N موازية للمستوى (sin 30° = 0.50). فما مقدار الشغل المبذول على الصندوق؟',
+        options: [
+          { letter: 'A', value: '150 J' },
+          { letter: 'B', value: '260 J' },
+          { letter: 'C', value: '450 J' },
+          { letter: 'D', value: '600 J' }
+        ],
+        correctLetter: 'D',
+        hint: 'الـ 3.0 m هي الارتفاع الرأسي h، لذا طول المستوى المائل d = h / sin 30°، ثم W = F × d.',
+        explanation: 'طول السطح المائل d = 3.0 m / sin 30° = 3.0 / 0.50 = 6.0 m. إذن الشغل المبذول W = 100.0 N × 6.0 m = 600 J.'
+      },
+      {
+        id: 'p129-q3',
+        pageKey: 'p129',
+        pageLabel: 'الصفحة 129 • سؤال 3',
+        sectionName: 'الصفحة 129: الآلات والقدرة',
+        question: 'تتكون آلة مركبة من مستوى مائل وبكرة، وتُستخدم لرفع الصناديق الثقيلة، فإذا كانت كفاءة سحب صندوق كتلته 100 kg إلى أعلى المستوى المائل 50%، وكانت كفاءة البكرة 90%، فما الكفاءة الكلية للآلة المركبة؟',
+        options: [
+          { letter: 'A', value: '40 %' },
+          { letter: 'B', value: '45 %' },
+          { letter: 'C', value: '50 %' },
+          { letter: 'D', value: '70 %' }
+        ],
+        correctLetter: 'B',
+        hint: 'الكفاءة الكلية لآلة مركبة تساوي حاصل ضرب كفاءتي الآلتين البسيطتين.',
+        explanation: 'الكفاءة الكلية = 0.50 × 0.90 = 0.45 أي 45%.'
+      },
+      {
+        id: 'p129-q4',
+        pageKey: 'p129',
+        pageLabel: 'الصفحة 129 • سؤال 4',
+        sectionName: 'الصفحة 129: الآلات والقدرة',
+        question: 'ينزلق متزلج كتلته 50.0 kg على سطح بحيرة جليدية مهملة الاحتكاك، وحينما اقترب من زميله، مدّ كلاهما يديه في اتجاه الآخر، حيث أثر فيه زميله بقوة في اتجاه معاكس لحركته، فتباطأت سرعته من 2.0 m/s إلى 1.0 m/s. ما التغير في الطاقة الحركية للمتزلج؟',
+        options: [
+          { letter: 'A', value: '+25 J' },
+          { letter: 'B', value: '-75 J' },
+          { letter: 'C', value: '-100 J' },
+          { letter: 'D', value: '150 J' }
+        ],
+        correctLetter: 'B',
+        hint: 'ΔKE = ½ m (v_f² − v_i²)، وبما أن السرعة تناقصت فالناتج سالب.',
+        explanation: 'ΔKE = ½ × 50.0 kg × (1.0² − 2.0²) = 25 × (1 − 4) = 25 × (−3) = −75 J.'
+      },
+      {
+        id: 'p129-q5',
+        pageKey: 'p129',
+        pageLabel: 'الصفحة 129 • سؤال 5',
+        sectionName: 'الصفحة 129: الآلات والقدرة',
+        question: 'يتدلى قالب خشبي وزنه 20.0 N من نهاية حبل يلتف حول نظام بكرة، فإذا سحبت النهاية الأخرى للحبل مسافة 2.00 m إلى الأسفل فإن نظام البكرة يرفع القالب مسافة 0.40 m. ما الفائدة الميكانيكية المثالية للنظام؟',
+        options: [
+          { letter: 'A', value: '2.5' },
+          { letter: 'B', value: '4.0' },
+          { letter: 'C', value: '5.0' },
+          { letter: 'D', value: '10.0' }
+        ],
+        correctLetter: 'C',
+        hint: 'الفائدة الميكانيكية المثالية IMA = d_effort / d_load.',
+        explanation: 'IMA = إزاحة القوة المسلطة ÷ إزاحة المقاومة = 2.00 m ÷ 0.40 m = 5.0.'
+      },
+      {
+        id: 'p129-q6',
+        pageKey: 'p129',
+        pageLabel: 'الصفحة 129 • سؤال 6',
+        sectionName: 'الصفحة 129: الآلات والقدرة',
+        question: 'يحمل شخصان صندوقين متماثلين وزن كل منهما 40.0 N إلى أعلى مستوى مائل طوله 2.00 m، وتستند نهايته إلى منصة ارتفاعها 1.00 m. فإذا تحرك أحدهما إلى أعلى المستوى المائل خلال 2.00 s، وتحرك الآخر خلال 4.00 s فما الفرق بين القدرتين اللتين يستخدمهما الشخصان في حمل الصندوقين إلى أعلى المستوى المائل؟',
+        options: [
+          { letter: 'A', value: '5 W' },
+          { letter: 'B', value: '10 W' },
+          { letter: 'C', value: '20 W' },
+          { letter: 'D', value: '40 W' }
+        ],
+        correctLetter: 'B',
+        hint: 'الشغل المبذول لرفع كل صندوق W = وزن × الارتفاع الرأسي (1.00 m)، ثم احسب P₁ − P₂.',
+        explanation: 'الشغل لكل صندوق: W = 40.0 N × 1.00 m = 40.0 J. قدرة الأول: P₁ = 40.0 / 2.00 = 20 W. قدرة الثاني: P₂ = 40.0 / 4.00 = 10 W. الفرق = 20 W − 10 W = 10 W.'
+      },
+      {
+        id: 'p129-q7',
+        pageKey: 'p129',
+        pageLabel: 'الصفحة 129 • سؤال 7',
+        sectionName: 'الصفحة 129: الآلات والقدرة',
+        question: 'أثرت قدم لاعب في كرة وزنها 4 N تستقر على أرض ملعب بقوة 5 N مسافة 0.1 m بحيث تدحرجت الكرة 10 m، ما مقدار الطاقة الحركية التي اكتسبتها الكرة من اللاعب؟',
+        options: [
+          { letter: 'A', value: '0.5 J' },
+          { letter: 'B', value: '0.9 J' },
+          { letter: 'C', value: '9 J' },
+          { letter: 'D', value: '50 J' }
+        ],
+        correctLetter: 'A',
+        hint: 'الطاقة الحركية المكتسبة من اللاعب تساوي الشغل المبذول خلال مسافة تأثير القوة (0.1 m) وليس مسافة التدحرج.',
+        explanation: 'KE = W = F × d_تأثير = 5 N × 0.1 m = 0.5 J.'
+      },
+
+      // ==================== الصفحة 95 (4 أسئلة) ====================
+      {
+        id: 'p95-q1',
+        pageKey: 'p95',
+        pageLabel: 'الصفحة 95 • سؤال 1',
+        sectionName: 'الصفحة 95: الزخم والدفع',
+        question: 'ينزلق متزلج كتلته 40.0 kg على الجليد بسرعة مقدارها 2 m/s، في اتجاه زلاجة ثابتة كتلتها 10.0 kg على الجليد. وعندما وصل المتزلج إليها اصطدم بها، ثم واصل المتزلج انزلاقه مع الزلاجة في الاتجاه الأصلي نفسه لحركته. ما مقدار سرعة المتزلج والزلاجة بعد تصادمهما؟',
+        options: [
+          { letter: 'A', value: '0.4 m/s' },
+          { letter: 'B', value: '0.8 m/s' },
+          { letter: 'C', value: '1.6 m/s' },
+          { letter: 'D', value: '3.2 m/s' }
+        ],
+        correctLetter: 'C',
+        hint: 'بحفظ الزخم: m₁v₁ + m₂v₂ = (m₁ + m₂)v_f، والزلاجة كانت ساكنة (v₂ = 0).',
+        explanation: '(40.0 kg × 2 m/s) + (10.0 kg × 0) = (40.0 + 10.0) v_f ⇒ 80 = 50 v_f ⇒ v_f = 80 / 50 = 1.6 m/s.'
+      },
+      {
+        id: 'p95-q2',
+        pageKey: 'p95',
+        pageLabel: 'الصفحة 95 • سؤال 2',
+        sectionName: 'الصفحة 95: الزخم والدفع',
+        question: 'يقف متزلج كتلته 45.0 kg في حالة سكون عندما رمى إليه صديقه كرة كتلتها 5.0 kg، فانزلق المتزلج والكرة إلى الوراء بسرعة مقدارها 0.50 m/s، فما مقدار سرعة الكرة قبل أن يمسكها المتزلج مباشرة؟',
+        options: [
+          { letter: 'A', value: '2.5 m/s' },
+          { letter: 'B', value: '3.0 m/s' },
+          { letter: 'C', value: '4.0 m/s' },
+          { letter: 'D', value: '5.0 m/s' }
+        ],
+        correctLetter: 'D',
+        hint: 'المتزلج كان ساكناً قبل الإمساك، وزخم الكرة وحدها قبل الإمساك يساوي زخم النظام (المتزلج + الكرة) بعد الإمساك.',
+        explanation: 'm_كرة × v_كرة = (m_متزلج + m_كرة) × v_بعد ⇒ 5.0 × v_كرة = (45.0 + 5.0) × 0.50 = 50.0 × 0.50 = 25.0 ⇒ v_كرة = 25.0 / 5.0 = 5.0 m/s.'
+      },
+      {
+        id: 'p95-q3',
+        pageKey: 'p95',
+        pageLabel: 'الصفحة 95 • سؤال 3',
+        sectionName: 'الصفحة 95: الزخم والدفع',
+        question: 'ما فرق الزخم بين شخص كتلته 50.0 kg يركض بسرعة مقدارها 3.00 m/s، وشاحنة كتلتها 3.00 × 10³ kg تتحرك بسرعة مقدارها 1.00 m/s؟',
+        options: [
+          { letter: 'A', value: '1275 kg.m/s' },
+          { letter: 'B', value: '2550 kg.m/s' },
+          { letter: 'C', value: '2850 kg.m/s' },
+          { letter: 'D', value: '2950 kg.m/s' }
+        ],
+        correctLetter: 'C',
+        hint: 'احسب زخم الشاحنة (p = mv) وزخم الشخص (p = mv)، ثم أوجد الفرق بينهما.',
+        explanation: 'زخم الشاحنة = (3.00 × 10³ kg) × 1.00 m/s = 3000 kg·m/s. زخم الشخص = 50.0 kg × 3.00 m/s = 150 kg·m/s. الفرق = 3000 − 150 = 2850 kg·m/s.'
+      },
+      {
+        id: 'p95-q4',
+        pageKey: 'p95',
+        pageLabel: 'الصفحة 95 • سؤال 4',
+        sectionName: 'الصفحة 95: الزخم والدفع',
+        question: 'أثرت قوة مقدارها 16 N في حجر بدفع مقداره 0.8 kg.m/s مسببةً تحليق الحجر عن الأرض بسرعة مقدارها 4.0 m/s. ما كتلة الحجر؟',
+        options: [
+          { letter: 'A', value: '0.2 kg' },
+          { letter: 'B', value: '0.8 kg' },
+          { letter: 'C', value: '1.6 kg' },
+          { letter: 'D', value: '4.0 kg' }
+        ],
+        correctLetter: 'A',
+        hint: 'الدفع يساوي التغير في الزخم: J = Δp = m (v_f − v_i)، حيث بدأ الحجر من السكون (v_i = 0).',
+        explanation: '0.8 kg·m/s = m × 4.0 m/s ⇒ m = 0.8 / 4.0 = 0.2 kg.'
+      }
+    ];
+
+    // حالة التطبيق
+    let state = {
+      filter: 'all', // 'all' | 'p163' | 'p129' | 'p95'
+      currentIndex: 0,
+      answers: {}, // { [questionId]: { letter: 'A', isCorrect: true } }
+      hintsOpen: {}, // { [questionId]: true }
+      timerEnabled: false,
+      elapsedSeconds: 0,
+      timerInterval: null,
+      reviewMissedOnly: false,
+      showingSummary: false
+    };
+
+    function getVisibleQuestions() {
+      let list = state.filter === 'all'
+        ? QUESTIONS
+        : QUESTIONS.filter((q) => q.pageKey === state.filter);
+
+      if (state.reviewMissedOnly) {
+        const missed = list.filter((q) => {
+          const ans = state.answers[q.id];
+          return ans && !ans.isCorrect;
+        });
+        return missed.length > 0 ? missed : list;
+      }
+      return list;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      try { localStorage.setItem('phys_quiz_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+    }
+
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('phys_quiz_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+          document.getElementById('themeIcon').textContent = '☀️';
+        }
+      } catch (_) {}
+    }
+
+    function toggleTimerMode() {
+      const checked = document.getElementById('timerToggle').checked;
+      state.timerEnabled = checked;
+      const display = document.getElementById('timerDisplay');
+      if (checked) {
+        display.classList.remove('hidden');
+        startTimer();
+      } else {
+        display.classList.add('hidden');
+        stopTimer();
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds += 1;
+        renderTimer();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderTimer() {
+      document.getElementById('timerDisplay').textContent = `⏱️ ${formatTime(state.elapsedSeconds)}`;
+    }
+
+    function setFilter(filterKey) {
+      state.filter = filterKey;
+      state.reviewMissedOnly = false;
+      state.currentIndex = 0;
+      state.showingSummary = false;
+      updateFilterButtons();
+      renderAll();
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const active = btn.dataset.filter === state.filter;
+        btn.className = active
+          ? 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm shadow-indigo-500/20 transition cursor-pointer'
+          : 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition cursor-pointer';
+      });
+    }
+
+    function selectOption(questionId, letter) {
+      const q = QUESTIONS.find((item) => item.id === questionId);
+      if (!q || state.answers[questionId]) return;
+
+      const isCorrect = letter === q.correctLetter;
+      state.answers[questionId] = { letter, isCorrect };
+      renderAll();
+    }
+
+    function toggleHint(questionId) {
+      state.hintsOpen[questionId] = !state.hintsOpen[questionId];
+      renderQuestionCard();
+    }
+
+    function navigateQuestion(delta) {
+      const visible = getVisibleQuestions();
+      if (state.showingSummary) {
+        state.showingSummary = false;
+        renderAll();
+        return;
+      }
+      const nextIdx = state.currentIndex + delta;
+      if (nextIdx >= 0 && nextIdx < visible.length) {
+        state.currentIndex = nextIdx;
+        renderAll();
+      } else if (nextIdx >= visible.length) {
+        openSummaryScreen();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      state.showingSummary = false;
+      state.currentIndex = idx;
+      renderAll();
+    }
+
+    function openSummaryScreen(missedOnly = false) {
+      state.reviewMissedOnly = missedOnly;
+      if (missedOnly) {
+        state.showingSummary = false;
+        state.currentIndex = 0;
+        renderAll();
+        return;
+      }
+      state.showingSummary = true;
+      renderAll();
+    }
+
+    function resetQuiz() {
+      state.answers = {};
+      state.hintsOpen = {};
+      state.currentIndex = 0;
+      state.elapsedSeconds = 0;
+      state.reviewMissedOnly = false;
+      state.showingSummary = false;
+      renderTimer();
+      renderAll();
+      showToast('تمت إعادة ضبط الاختبار بنجاح');
+    }
+
+    function updateHeaderStats() {
+      const visible = getVisibleQuestions();
+      const totalVisible = visible.length;
+      const safeIdx = Math.min(state.currentIndex, Math.max(0, totalVisible - 1));
+      state.currentIndex = safeIdx;
+
+      const answeredInVisible = visible.filter((q) => Boolean(state.answers[q.id])).length;
+      const correctInVisible = visible.filter((q) => state.answers[q.id]?.isCorrect).length;
+      const pct = totalVisible > 0 ? Math.round((correctInVisible / totalVisible) * 100) : 0;
+      const progressPct = totalVisible > 0 ? Math.round((answeredInVisible / totalVisible) * 100) : 0;
+
+      document.getElementById('progressText').textContent = state.reviewMissedOnly
+        ? `مراجعة الأخطاء: السؤال ${safeIdx + 1} من ${totalVisible}`
+        : `السؤال ${safeIdx + 1} من ${totalVisible}`;
+
+      document.getElementById('answeredCountBadge').textContent = `المجاب: ${answeredInVisible} / ${totalVisible}`;
+      document.getElementById('liveScoreText').textContent = `الدرجة: ${correctInVisible} / ${totalVisible} (${pct}%)`;
+      document.getElementById('progressBar').style.width = `${progressPct}%`;
+
+      document.getElementById('prevBtn').disabled = safeIdx === 0 && !state.showingSummary;
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.innerHTML = safeIdx === totalVisible - 1
+        ? '<span>إنهاء وعرض النتيجة</span><span>✓</span>'
+        : '<span>السؤال التالي</span><span>←</span>';
+    }
+
+    function renderQuestionDots() {
+      const visible = getVisibleQuestions();
+      const dotsEl = document.getElementById('questionDots');
+      dotsEl.innerHTML = visible.map((q, idx) => {
+        const ans = state.answers[q.id];
+        const isCurrent = !state.showingSummary && idx === state.currentIndex;
+        let classes = 'w-9 h-9 rounded-xl text-xs font-extrabold flex items-center justify-center transition cursor-pointer border ';
+
+        if (isCurrent) {
+          classes += 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-slate-900 ';
+        }
+
+        if (!ans) {
+          classes += 'bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+        } else if (ans.isCorrect) {
+          classes += 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800';
+        } else {
+          classes += 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border-rose-300 dark:border-rose-800';
+        }
+
+        return `<button type="button" onclick="jumpToQuestion(${idx})" class="${classes}" title="${q.pageLabel}">${idx + 1}</button>`;
+      }).join('');
+    }
+
+    function renderQuestionCard() {
+      const container = document.getElementById('quizContainer');
+      const summarySection = document.getElementById('summarySection');
+      const navBar = document.getElementById('navBar');
+
+      if (state.showingSummary) {
+        container.classList.add('hidden');
+        navBar.classList.add('hidden');
+        summarySection.classList.remove('hidden');
+        renderSummarySection();
+        return;
+      }
+
+      summarySection.classList.add('hidden');
+      container.classList.remove('hidden');
+      navBar.classList.remove('hidden');
+
+      const visible = getVisibleQuestions();
+      const q = visible[state.currentIndex];
+      if (!q) return;
+
+      const userAns = state.answers[q.id];
+      const hasAnswered = Boolean(userAns);
+      const hintOpen = Boolean(state.hintsOpen[q.id]);
+
+      const optionsHtml = q.options.map((opt) => {
+        let cardStyle = 'bg-slate-50/80 hover:bg-indigo-50/70 dark:bg-slate-800/70 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100';
+        let badgeStyle = 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600';
+        let statusIcon = '';
+
+        if (hasAnswered) {
+          if (opt.letter === q.correctLetter) {
+            cardStyle = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-950 dark:text-emerald-100 ring-1 ring-emerald-500';
+            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+            statusIcon = '<span class="text-emerald-600 dark:text-emerald-400 font-extrabold text-sm">✓ صحيح</span>';
+          } else if (opt.letter === userAns.letter) {
+            cardStyle = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500';
+            badgeStyle = 'bg-rose-600 text-white border-rose-600';
+            statusIcon = '<span class="text-rose-600 dark:text-rose-400 font-extrabold text-sm">✕ اختيارك</span>';
+          } else {
+            cardStyle = 'bg-slate-50/50 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 text-slate-400 dark:text-slate-500 opacity-75';
+          }
+        }
+
+        return `
+          <button
+            type="button"
+            ${hasAnswered ? 'disabled' : ''}
+            onclick="selectOption('${q.id}', '${opt.letter}')"
+            class="option-card w-full text-right p-4 rounded-2xl border flex items-center justify-between gap-3 ${cardStyle} ${hasAnswered ? 'cursor-default' : 'cursor-pointer'}"
+          >
+            <div class="flex items-center gap-3.5">
+              <span class="w-9 h-9 rounded-xl border font-extrabold text-sm flex items-center justify-center shrink-0 ${badgeStyle}">
+                ${opt.letter}
+              </span>
+              <span class="text-sm sm:text-base font-bold leading-relaxed" dir="ltr">${opt.value}</span>
+            </div>
+            ${statusIcon}
+          </button>
+        `;
+      }).join('');
+
+      const explanationHtml = hasAnswered ? `
+        <div class="mt-5 p-4 sm:p-5 rounded-2xl border ${userAns.isCorrect ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/70' : 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/70'} space-y-2 animate-fade-up">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-sm font-extrabold ${userAns.isCorrect ? 'text-emerald-800 dark:text-emerald-300' : 'text-amber-900 dark:text-amber-300'}">
+              ${userAns.isCorrect ? '🎉 إجابة صحيحة! أحسنت' : `💡 الإجابة الصحيحة هي (${q.correctLetter})`}
+            </span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300">
+              شرح الحل خطوة بخطوة
+            </span>
+          </div>
+          <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            ${q.explanation}
+          </p>
+        </div>
+      ` : '';
+
+      const hintHtml = hintOpen ? `
+        <div class="mt-3 p-3.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200 font-medium animate-fade-up">
+          <strong class="font-extrabold">تلميح:</strong> ${q.hint}
+        </div>
+      ` : '';
+
+      container.innerHTML = `
+        <article class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+                ${q.pageLabel}
+              </span>
+              ${state.reviewMissedOnly ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">وضع مراجعة الأخطاء</span>' : ''}
+            </div>
+
+            <button
+              type="button"
+              onclick="toggleHint('${q.id}')"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:hover:bg-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition cursor-pointer"
+            >
+              <span>💬</span>
+              <span>${hintOpen ? 'إخفاء التلميح' : 'تلميح'}</span>
+            </button>
+          </div>
+
+          <h2 class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white leading-relaxed mb-5">
+            ${q.question}
+          </h2>
+
+          ${hintHtml}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+            ${optionsHtml}
+          </div>
+
+          ${explanationHtml}
+        </article>
+      `;
+    }
+
+    function renderSummarySection() {
+      const summaryEl = document.getElementById('summarySection');
+      const totalAll = QUESTIONS.length;
+      const correctAll = QUESTIONS.filter((q) => state.answers[q.id]?.isCorrect).length;
+      const answeredAll = QUESTIONS.filter((q) => Boolean(state.answers[q.id])).length;
+      const pctAll = Math.round((correctAll / totalAll) * 100);
+      const missedCount = QUESTIONS.filter((q) => state.answers[q.id] && !state.answers[q.id].isCorrect).length;
+
+      const sections = [
+        { key: 'p163', title: 'الصفحة 163: الشغل والطاقة' },
+        { key: 'p129', title: 'الصفحة 129: الآلات والقدرة' },
+        { key: 'p95', title: 'الصفحة 95: الزخم والدفع' }
+      ];
+
+      const breakdownHtml = sections.map((sec) => {
+        const qs = QUESTIONS.filter((q) => q.pageKey === sec.key);
+        const corr = qs.filter((q) => state.answers[q.id]?.isCorrect).length;
+        const secPct = Math.round((corr / qs.length) * 100);
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 space-y-2">
+            <div class="text-xs font-extrabold text-slate-600 dark:text-slate-300">${sec.title}</div>
+            <div class="text-xl font-extrabold text-slate-900 dark:text-white">${corr} / ${qs.length} <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">(${secPct}%)</span></div>
+            <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full" style="width: ${secPct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      summaryEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+          <div>
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">تقرير الأداء النهائي</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-2">
+              نتيجتك: ${correctAll} من ${totalAll} (${pctAll}%)
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              عدد الأسئلة المجاب عنها: ${answeredAll} من ${totalAll} ${state.timerEnabled ? `• الوقت المستغرق: ${formatTime(state.elapsedSeconds)}` : ''}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            ${missedCount > 0 ? `
+              <button
+                type="button"
+                onclick="openSummaryScreen(true)"
+                class="px-4 py-2.5 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+              >
+                مراجعة الأخطاء (${missedCount})
+              </button>
+            ` : ''}
+            <button
+              type="button"
+              onclick="resetQuiz()"
+              class="px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer"
+            >
+              إعادة الاختبار
+            </button>
+            <button
+              type="button"
+              onclick="jumpToQuestion(0)"
+              class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 transition cursor-pointer"
+            >
+              العودة للأسئلة
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${breakdownHtml}
+        </div>
+      `;
+    }
+
+    function buildResultSummaryText() {
+      const totalAll = QUESTIONS.length;
+      const correctAll = QUESTIONS.filter((q) => state.answers[q.id]?.isCorrect).length;
+      const answeredAll = QUESTIONS.filter((q) => Boolean(state.answers[q.id])).length;
+      const pct = Math.round((correctAll / totalAll) * 100);
+
+      const s163 = QUESTIONS.filter((q) => q.pageKey === 'p163' && state.answers[q.id]?.isCorrect).length;
+      const s129 = QUESTIONS.filter((q) => q.pageKey === 'p129' && state.answers[q.id]?.isCorrect).length;
+      const s95 = QUESTIONS.filter((q) => q.pageKey === 'p95' && state.answers[q.id]?.isCorrect).length;
+
+      return [
+        '📊 ملخص اختبار الفيزياء التفاعلي (18 سؤالاً)',
+        `• الدرجة: ${correctAll} / ${totalAll} (${pct}%)`,
+        `• الأسئلة المجابة: ${answeredAll} / ${totalAll}`,
+        `• الصفحة 163 (الشغل والطاقة): ${s163} / 7`,
+        `• الصفحة 129 (الآلات والقدرة): ${s129} / 7`,
+        `• الصفحة 95 (الزخم والدفع): ${s95} / 4`
+      ].join('\n');
+    }
+
+    function copyResultSummary() {
+      const text = buildResultSummaryText();
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('تم نسخ ملخص النتيجة إلى الحافظة');
+      } catch (_) {
+        showToast('تعذر النسخ تلقائياً');
+      }
+    }
+
+    function downloadPublishableHtml() {
+      try {
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'index.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('تم تحميل ملف index.html الجاهز للنشر');
+      } catch (err) {
+        showToast('حدث خطأ أثناء إنشاء الملف');
+      }
+    }
+
+    function renderAll() {
+      updateFilterButtons();
+      updateHeaderStats();
+      renderQuestionDots();
+      renderQuestionCard();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
